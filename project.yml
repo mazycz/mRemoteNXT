@@ -10,7 +10,11 @@ packages:
     path: .
   SwiftTerm:
     url: https://github.com/migueldeicaza/SwiftTerm
-    from: "1.2.0"
+    # SwiftTerm publishes its 2.0 pre-releases as 1.99.x, which SPM treats as ordinary 1.x
+    # and picks up under `from:`. They remove APIs this app uses (getTerminal, dataReceived),
+    # so stay below 1.99 until the app is ported to the 2.0 API.
+    minVersion: "1.2.0"
+    maxVersion: "1.99.0"
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
     from: "2.6.0"
@@ -99,11 +103,11 @@ targets:
         HEADER_SEARCH_PATHS:
           - /opt/homebrew/opt/freerdp/include/freerdp3
           - /opt/homebrew/opt/freerdp/include/winpr3
-          - /opt/homebrew/opt/openssl@3/include
+          - /opt/homebrew/opt/openssl@4/include
           - $(SRCROOT)/Vendor/libvncclient/include
         LIBRARY_SEARCH_PATHS:
           - /opt/homebrew/opt/freerdp/lib
-          - /opt/homebrew/opt/openssl@3/lib
+          - /opt/homebrew/opt/openssl@4/lib
           - /opt/homebrew/opt/jpeg-turbo/lib
         OTHER_LDFLAGS:
           - -lfreerdp-client3
@@ -156,7 +160,7 @@ targets:
         HEADER_SEARCH_PATHS:
           - $(SRCROOT)/Vendor/libvncclient/include
           - $(SRCROOT)/Vendor/libvncclient/src/common
-          - /opt/homebrew/opt/openssl@3/include
+          - /opt/homebrew/opt/openssl@4/include
           - /opt/homebrew/opt/jpeg-turbo/include
 
   # File Provider extension: shows what a remote session copied as placeholder files, and

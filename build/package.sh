@@ -158,14 +158,19 @@ done < "$QUEUE_FILE"
 # EC2 Windows instance; without it RDP dies at NLA with a misleading
 # ERRCONNECT_CONNECT_TRANSPORT_FAILED. RDPClient.initCrypto points OpenSSL's
 # module search path at Frameworks/ at launch.
-OSSL_LEGACY_SRC="$(resolve /opt/homebrew/lib/ossl-modules/legacy.dylib)"
+# The provider must come from the SAME OpenSSL major version that FreeRDP and the app
+# link against (two libcrypto copies would each have their own provider registry).
+# Derive the keg from the libcrypto that libfreerdp3 actually links.
+OSSL_KEG="$(otool -L /opt/homebrew/opt/freerdp/lib/libfreerdp3.dylib \
+  | awk '/libcrypto/ {print $1}' | sed -E 's#/lib/libcrypto.*##')"
+OSSL_LEGACY_SRC="$(resolve "$OSSL_KEG/lib/ossl-modules/legacy.dylib")"
 if [ -f "$OSSL_LEGACY_SRC" ]; then
   cp "$OSSL_LEGACY_SRC" "$FRAMEWORKS/legacy.dylib"
   chmod u+w "$FRAMEWORKS/legacy.dylib"
   echo "    Bundled OpenSSL legacy provider (MD4 for NTLM): legacy.dylib"
 else
-  echo "ERROR: OpenSSL legacy provider not found at /opt/homebrew/lib/ossl-modules/legacy.dylib"
-  echo "       RDP NTLM auth to non-AD Windows hosts would break. Install openssl@3 (brew install openssl@3)."
+  echo "ERROR: OpenSSL legacy provider not found at $OSSL_KEG/lib/ossl-modules/legacy.dylib"
+  echo "       RDP NTLM auth to non-AD Windows hosts would break. Reinstall the OpenSSL keg FreeRDP links against."
   exit 1
 fi
 
