@@ -24,7 +24,9 @@ brew install freerdp xcodegen
 (`HEADER_SEARCH_PATHS`, `LIBRARY_SEARCH_PATHS`).
 
 VNC-ul e LibVNCClient, compilat din `Vendor/libvncclient` ca parte a proiectului.
-Leaga `openssl@3` si `jpeg-turbo`, pe care `freerdp` le aduce deja.
+Leaga `openssl@4` (OpenSSL-ul pe care il leaga `freerdp` din Homebrew; cele doua trebuie sa
+coincida) si `jpeg-turbo`, pe care `freerdp` le aduce deja. SwiftTerm e tinut sub 1.99 in
+`project.yml`: pre-release-urile 2.0 sunt publicate ca 1.99.x si strica build-ul.
 
 ## 2. Generare proiect Xcode
 
